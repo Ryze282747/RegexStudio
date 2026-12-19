@@ -1,0 +1,46 @@
+
+{
+  "$schema": "https://acode.app/schema/plugin/v0.1.0.json",
+  "id": "dev.zylle.regexstudio",
+  "name": "Regex Studio",
+  "version": "1.0.0",
+  "main": "main.js",
+  "readme": "README.md",
+  "icon": "icon.png",
+  "changelogs": "CHANGELOG.md",
+  "repository": "https://github.com/Ryze282747/RegexStudio",
+  "files": [
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "author": {
+    "name": "Zylle Mojica",
+    "github": "Ryze282747"
+  },
+  "description": "An offline regex workspace for Acode featuring a live regex tester, pattern explainer, visualizer, debugger, templates, pattern library, regex comparison, replacement tools, generator, and interactive regex course.",
+  "keywords": [
+    "regex",
+    "regex-studio",
+    "regular-expressions",
+    "regex-tester",
+    "regex-debugger",
+    "regex-visualizer",
+    "regex-explainer",
+    "regex-generator",
+    "regex-validator",
+    "pattern-matching",
+    "text-processing",
+    "string-matching",
+    "javascript",
+    "developer-tools",
+    "code-editor",
+    "productivity",
+    "offline",
+    "learning",
+    "education",
+    "acode"
+  ],
+  "license": "MIT",
+  "price": 0
+}

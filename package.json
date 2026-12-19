@@ -1,0 +1,14 @@
+{
+  "name": "regex-studio",
+  "version": "1.0.0",
+  "description": "Regex Studio: an offline regex development environment for Acode",
+  "private": true,
+  "license": "MIT",
+  "author": "Zylle Mojica",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test \"test/*.test.js\"",
+    "package": "node scripts/package.js"
+  },
+  "engines": { "node": ">=20" }
+}
