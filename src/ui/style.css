@@ -9,7 +9,7 @@
   --r-sm:8px;--r-md:12px;--r-lg:18px;
   --ease:cubic-bezier(.2,.8,.2,1);
   --nav-h:62px;
-  position:fixed;left:0;right:0;bottom:0;top:0;z-index:20;
+  position:relative;width:100%;height:100%;min-height:0;
   display:flex;flex-direction:column;
   background:var(--bg);color:var(--text);
   font-family:var(--font-ui);font-size:15px;line-height:1.45;
@@ -97,18 +97,16 @@
 .rs-root .nav-ind{position:absolute;top:0;left:0;height:3px;width:20%;transition:transform .38s var(--ease);pointer-events:none}
 .rs-root .nav-ind::after{content:"";display:block;width:34px;height:3px;border-radius:0 0 4px 4px;background:var(--accent);margin:0 auto}
 .rs-root .rail-only{display:none}
-@media (min-width:860px){
-  .rs-root .body{flex-direction:row}
-  .rs-root .nav{order:-1;width:216px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;border-top:0;border-right:1px solid var(--border);padding:12px 10px;gap:2px;overflow-y:auto}
-  .rs-root .nav-item{flex-direction:row;justify-content:flex-start;gap:12px;min-height:44px;padding:0 12px;font-size:14px;border-radius:var(--r-sm);text-align:left}
-  .rs-root .nav-item.on{background:var(--accent-soft)}
-  .rs-root .nav-item.on .ic{transform:scale(1.08)}
-  .rs-root .nav-ind{display:none}
-  .rs-root .mobile-only{display:none!important}
-  .rs-root .rail-only{display:flex}
-  .rs-root .nav-sep{height:1px;background:var(--border);margin:8px 6px}
-  .rs-root .main{padding:20px 24px 40px}
-}
+  .rs-root[data-w=wide] .body,.rs-root[data-w=xl] .body{flex-direction:row}
+  .rs-root[data-w=wide] .nav,.rs-root[data-w=xl] .nav{order:-1;width:216px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;border-top:0;border-right:1px solid var(--border);padding:12px 10px;gap:2px;overflow-y:auto}
+  .rs-root[data-w=wide] .nav-item,.rs-root[data-w=xl] .nav-item{flex-direction:row;justify-content:flex-start;gap:12px;min-height:44px;padding:0 12px;font-size:14px;border-radius:var(--r-sm);text-align:left}
+  .rs-root[data-w=wide] .nav-item.on,.rs-root[data-w=xl] .nav-item.on{background:var(--accent-soft)}
+  .rs-root[data-w=wide] .nav-item.on .ic,.rs-root[data-w=xl] .nav-item.on .ic{transform:scale(1.08)}
+  .rs-root[data-w=wide] .nav-ind,.rs-root[data-w=xl] .nav-ind{display:none}
+  .rs-root[data-w=wide] .mobile-only,.rs-root[data-w=xl] .mobile-only{display:none!important}
+  .rs-root[data-w=wide] .rail-only,.rs-root[data-w=xl] .rail-only{display:flex}
+  .rs-root[data-w=wide] .nav-sep,.rs-root[data-w=xl] .nav-sep{height:1px;background:var(--border);margin:8px 6px}
+  .rs-root[data-w=wide] .main,.rs-root[data-w=xl] .main{padding:20px 24px 40px}
 
 /* ---------- surfaces ---------- */
 .rs-root .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:14px;position:relative}
@@ -224,9 +222,9 @@
 
 /* ---------- workspace ---------- */
 .rs-root .ws{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:980px){.rs-root .ws{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.rs-root .ws .sticky{position:sticky;top:0}}
+.rs-root[data-w=xl] .ws{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.rs-root[data-w=xl] .ws .sticky{position:sticky;top:0}
 .rs-root .meta-grid{display:grid;gap:10px;grid-template-columns:1fr 1fr}
-@media (max-width:520px){.rs-root .meta-grid{grid-template-columns:1fr}}
+.rs-root[data-w=narrow] .meta-grid{grid-template-columns:1fr}
 .rs-root .mlist{display:flex;flex-direction:column;gap:6px;max-height:420px;overflow:auto;padding:2px}
 .rs-root .mrow{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;padding:8px 10px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface-2);transition:border-color .2s,background .2s,transform .15s var(--ease)}
 .rs-root .mrow:active{transform:scale(.985)}
@@ -380,7 +378,7 @@
 .rs-root .modal-b{padding:16px;overflow-y:auto;overscroll-behavior:contain}
 .rs-root .modal-f{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--border)}
 .rs-root .sheet{margin:auto 0 0;width:100%;max-height:86%;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-bottom:0;border-radius:var(--r-lg) var(--r-lg) 0 0;box-shadow:var(--shadow);animation:rs-sheet-up .34s var(--ease) both;padding-bottom:env(safe-area-inset-bottom,0)}
-@media (min-width:860px){.rs-root .sheet{margin:auto;width:min(480px,calc(100% - 24px));border-radius:var(--r-lg);border-bottom:1px solid var(--border)}}
+.rs-root[data-w=wide] .sheet,.rs-root[data-w=xl] .sheet{margin:auto;width:min(480px,calc(100% - 24px));border-radius:var(--r-lg);border-bottom:1px solid var(--border)}
 .rs-root .sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--surface-3);margin:8px auto 2px}
 .rs-root .menu-item{display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px;border:0;background:none;text-align:left;font-weight:600;border-top:1px solid var(--border)}
 .rs-root .menu-item:first-of-type{border-top:0}
@@ -388,7 +386,7 @@
 .rs-root .menu-item small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
 .rs-root .menu-item.danger{color:var(--bad)}
 .rs-root .toasts{position:absolute;left:0;right:0;bottom:calc(var(--nav-h) + 14px);z-index:80;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px}
-@media (min-width:860px){.rs-root .toasts{bottom:20px}}
+.rs-root[data-w=wide] .toasts,.rs-root[data-w=xl] .toasts{bottom:20px}
 .rs-root .toast{pointer-events:auto;display:flex;align-items:center;gap:9px;max-width:min(460px,100%);padding:10px 14px;border-radius:99px;background:var(--text);color:var(--bg);box-shadow:var(--shadow);font-weight:600;font-size:14px;animation:rs-toast-in .35s var(--ease) both}
 .rs-root .toast.out{animation:rs-toast-out .25s ease-in both}
 .rs-root .toast.bad{background:var(--bad);color:#fff}
@@ -433,3 +431,28 @@
 .rs-root details.fold[open]>*:not(summary){animation:rs-rise .3s var(--ease) both}
 .rs-root .fold-chev{flex:none;color:var(--muted);transition:transform .25s var(--ease)}
 .rs-root .tcard.open .fold-chev{transform:rotate(180deg)}
+
+/* ---------- integration modes (editor tab / sidebar panel / fallbacks) ---------- */
+.rs-root[data-mode=page],.rs-root[data-mode=overlay]{position:fixed;inset:0;z-index:20;width:auto;height:auto}
+.rs-root[data-mode=tab] .top,.rs-root[data-mode=panel] .top{padding:6px 12px;gap:8px}
+.rs-root[data-mode=tab] .logo,.rs-root[data-mode=panel] .logo{width:26px;height:26px;border-radius:8px}
+.rs-root[data-mode=tab] .logo svg,.rs-root[data-mode=panel] .logo svg{width:18px;height:18px}
+.rs-root[data-mode=tab] .top h1,.rs-root[data-mode=panel] .top h1{font-size:15px}
+.rs-root[data-mode=tab] .top .sub,.rs-root[data-mode=panel] .top .sub{display:none}
+.rs-root[data-mode=tab] .nav-item,.rs-root[data-mode=panel] .nav-item{min-height:52px}
+.rs-root[data-mode=tab] .main,.rs-root[data-mode=panel] .main{padding:12px 12px 20px}
+.rs-root[data-w=narrow] .nav-item{font-size:10.5px}
+
+/* ---------- sidebar launcher ---------- */
+.rs-root.launcher{width:100%;min-width:0;max-width:100%;contain:inline-size;height:auto;min-height:0;overflow:visible;position:relative;padding:12px;gap:10px;background:transparent}
+.rs-root.launcher .l-head{display:flex;align-items:center;gap:10px}
+.rs-root.launcher .l-head h1{margin:0;font-size:15px;font-weight:700}
+.rs-root.launcher .l-head .sub{font-size:12px;color:var(--muted)}
+.rs-root.launcher .btn.block{width:100%;justify-content:center}
+.rs-root.launcher .l-sec{font-size:11px;text-transform:uppercase;letter-spacing:.09em;font-weight:700;color:var(--muted);margin-top:4px}
+.rs-root.launcher .l-act{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--text);font-size:14px}
+.rs-root.launcher .l-act small{display:block;color:var(--muted);font-size:12px}
+.rs-root.launcher .l-act:active{background:var(--surface-2)}
+.rs-root.hidden{display:none!important}
+.rs-root[data-mode=tab],.rs-root[data-mode=panel]{contain:inline-size;min-width:0;max-width:100%}
+.rs-root.launcher .l-act{min-width:0}.rs-root.launcher .l-act .grow{min-width:0;overflow-wrap:anywhere}.rs-root.launcher .btn{min-width:0;white-space:normal}

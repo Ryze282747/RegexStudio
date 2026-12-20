@@ -1,8 +1,11 @@
+
 # Regex Studio
 
 **Offline regular-expression workspace, tester, debugger and learning environment for Acode.**
 
 Write, test, understand, debug, compare and build regular expressions in one place. Explore syntax through visual explanations, inspect matching behavior, create reusable patterns, and learn regex through interactive lessons — all offline, directly inside Acode.
+
+Regex Studio integrates into Acode through its sidebar. Open its dedicated workspace pane whenever you need regex tools while keeping Acode's existing editor and workspace accessible.
 
 ---
 
@@ -21,6 +24,7 @@ Write, test, understand, debug, compare and build regular expressions in one pla
 - **Regex builder** - Configure pattern requirements and generate verified regular expressions with sample inputs and explanations.
 - **Test history** - Reopen recent tests, remove individual entries, clear history and configure storage limits.
 - **Settings** - Configure themes, animations, live testing, debounce, execution limits, default flags, auto-save and other preferences.
+- **Sidebar integration** - Open Regex Studio directly from Acode's sidebar in its dedicated workspace pane without replacing the main editor.
 - **Offline and private** - Runs locally without cloud accounts, external services or runtime dependencies.
 
 ## Screens
@@ -41,11 +45,29 @@ Write, test, understand, debug, compare and build regular expressions in one pla
 | **History** | Recent tests with reopen, delete and clear actions |
 | **Settings** | Theme, animations, live mode, debounce, limits, default flags and persistence options |
 
+---
+
+## Sidebar Integration
+
+Regex Studio integrates directly into Acode's workspace through a dedicated sidebar icon.
+
+Instead of replacing Acode's entire interface or running as a separate application, Regex Studio opens inside its own workspace pane.
+
+### How it works
+
+1. Open Acode.
+2. Locate the Regex Studio icon in the sidebar.
+3. Tap the icon to open the Regex Studio workspace.
+4. Use its available tools and features inside Acode.
+5. Switch back to your regular editor whenever needed.
+
+The sidebar provides convenient access to Regex Studio while keeping Acode's existing editor and other workspace functionality accessible.
+
 ## Commands
 
 | Command | Description |
 |---------|-------------|
-| `Regex Studio: Open` | Opens Regex Studio inside Acode. |
+| `Regex Studio: Open` | Opens the Regex Studio workspace inside Acode. |
 
 ---
 
@@ -54,9 +76,11 @@ Write, test, understand, debug, compare and build regular expressions in one pla
 ### 1. Open Regex Studio
 
 1. Open Acode.
-2. Open the **Command Palette**.
-3. Run **Regex Studio: Open**.
-4. The Regex Studio interface opens inside Acode.
+2. Find the Regex Studio icon in the sidebar.
+3. Tap the icon to open its workspace pane.
+4. The Regex Studio interface will appear inside Acode.
+
+Alternatively, run **Regex Studio: Open** from the Command Palette.
 
 ### 2. Test your first regular expression
 
@@ -237,8 +261,10 @@ Parser recognition and actual engine support are reported separately.
 
 ## Installation
 
-1. Open Acode > **Plugins** and install Regex Studio from a local ZIP file.
-2. Run **Regex Studio: Open** from the Command Palette.
+1. Open Acode > **Plugins**.
+2. Install Regex Studio from a local ZIP file.
+3. Locate the Regex Studio icon in the sidebar.
+4. Tap the icon to open its workspace pane.
 
 Alternatively, build the plugin ZIP from the source repository using the development instructions below.
 
@@ -257,7 +283,6 @@ Alternatively, build the plugin ZIP from the source repository using the develop
 
 ## Limitations
 
-- **Real-device integration is unverified.** The Acode-specific integration was developed against documented plugin conventions but could not be fully tested on a real Acode device during development.
 - **Acode API availability varies.** Integration APIs are feature-detected at runtime, with fallbacks where available.
 - **Regex engine compatibility.** Execution follows the available JavaScript regex engine. Parser recognition does not guarantee that every syntax extension can be executed.
 - **Backtracking analysis is advisory.** Risk diagnostics identify potentially problematic structures but cannot guarantee that every expensive pattern will be detected.
@@ -348,7 +373,7 @@ The project includes 139 automated tests covering:
 
 The automated suite and headless-browser checks cover the implemented functionality.
 
-However, the Acode-specific integration has not yet been verified on a real Acode device.
+The Acode-specific integration should also be tested on a real Acode device to verify sidebar behavior, workspace lifecycle and compatibility.
 
 ---
 

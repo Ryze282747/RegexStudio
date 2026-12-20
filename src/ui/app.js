@@ -17,6 +17,7 @@ const { createProgress } = require('../modules/progress');
 const { createRunner } = require('../core/runner');
 const { LESSONS } = require('../data/lessons');
 const { reportError } = require('../modules/events');
+const CSS = require('./style.css');
 
 const VIEWS = {
   dashboard: () => require('./views/dashboard'),
@@ -68,7 +69,8 @@ function createCore(storage) {
 function createApp(core, integration, hooks) {
   hooks = hooks || {};
   const scope = createScope();
-  const standalone = !!hooks.overlayClose;
+  const mode = hooks.mode || (hooks.overlayClose ? 'overlay' : 'page');
+  const standalone = mode === 'overlay';
 
   const titleEl = h('h1', 'Regex Studio');
   const subEl = h('div.sub', 'Offline regex workspace');
@@ -89,9 +91,40 @@ function createApp(core, integration, hooks) {
   nav.appendChild(moreBtn);
   navButtons.__more = moreBtn;
 
-  const root = h('div.rs-root', { role: 'application', 'aria-label': 'Regex Studio' }, h('div.shell', top, h('div.body', main, nav)));
+  // The stylesheet lives inside the root so it also applies inside an editor tab's Shadow DOM.
+  const styleEl = document.createElement('style');
+  styleEl.textContent = CSS;
+  const root = h('div.rs-root', { role: 'application', 'aria-label': 'Regex Studio' }, styleEl, h('div.shell', top, h('div.body', main, nav)));
+  root.dataset.mode = mode;
+  root.dataset.w = 'narrow';
   C.setHost(root);
   C.installRipple(root, scope);
+
+  /* Layout follows the size of the pane we are in, not the window. */
+  function widthClass(w) { return w < 520 ? 'narrow' : w < 860 ? 'mid' : w < 980 ? 'wide' : 'xl'; }
+  function measure() {
+    const w = root.clientWidth || (root.parentNode && root.parentNode.clientWidth) || window.innerWidth;
+    if (w) root.dataset.w = widthClass(w);
+  }
+  function fit() {
+    measure();
+    if (mode !== 'tab' && mode !== 'panel') return;
+    // Only force a pixel height when the host gave us no usable box.
+    root.style.height = '';
+    if (root.clientHeight < 160) {
+      const top = root.getBoundingClientRect().top || 0;
+      root.style.height = Math.max(240, window.innerHeight - Math.max(0, top)) + 'px';
+    }
+  }
+  scope.listen(window, 'resize', fit);
+  if (typeof ResizeObserver !== 'undefined') {
+    let raf = 0;
+    const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(measure); });
+    ro.observe(root);
+    scope.add(() => { cancelAnimationFrame(raf); ro.disconnect(); });
+  }
+  scope.timeout(fit, 0);
+  scope.timeout(fit, 300);
 
   function mkNav(n, extra) {
     const b = h('button.nav-item' + (extra ? '.' + extra : ''), { type: 'button', 'aria-label': n.label, on: { click: () => navigate(n.id) } }, icon(n.icon, '', 22), h('span', n.label));
@@ -175,7 +208,7 @@ function createApp(core, integration, hooks) {
 
   /* ------------------------------------------------------------ context */
   const ctx = Object.assign({}, core, {
-    root, integration, navigate,
+    root, integration, navigate, mode, fit,
     toast: C.toast,
     scope,
     currentView: () => (current ? current.id : null),
@@ -194,7 +227,7 @@ function createApp(core, integration, hooks) {
   navigate(hooks.initialView || 'dashboard', hooks.initialParams);
 
   return {
-    el: root, ctx, navigate,
+    el: root, ctx, navigate, fit, mode,
     destroy() {
       if (current && current.view && current.view.destroy) { try { current.view.destroy(); } catch (e) { reportError(e, 'destroy'); } }
       scope.dispose();

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0 (integration revision)
+
+- Regex Studio no longer takes over the screen. A sidebar icon opens a launcher panel; **Open workspace** opens Regex Studio as a tab in the editor area (`acode.newEditorFile` custom tab). Files, explorer and other tabs stay usable.
+- One instance only: repeated clicks or commands focus the existing tab. Closing the tab cleans up; reopening restores your workspace.
+- Layout now adapts to the pane width (not the window), with a slimmer header in the tab.
+- Fallbacks: sidebar panel if custom tabs are unavailable, full-screen page only if there is no sidebar either.
+- Commands use the documented `commands` module; editor reads/inserts use the CodeMirror 6 API and never write into a different file than the one read.
+- Removed use of a non-existent `editorManager.addNewFile`.
+- Plugin id, author, license and `minVersionCode` unchanged.
+
 ## 1.0.0
 
 First release.

@@ -9,7 +9,7 @@ An offline regex workspace for Acode: test patterns live, see every token explai
 - **My patterns**: save, tag, favourite, add test cases, import and export JSON or text
 - **Compare**, **Replace** (`$1`, `$<name>`, `$&`), **Builder**, **History**, **Settings**
 
-Open it from the command palette: *Regex Studio: Open*, *Test Selected Text*, *Explain Selected Regex*, *Save Current Pattern*, *Open Pattern Library*.
+Tap the Regex Studio sidebar icon and choose *Open workspace* to open it as an editor tab, or use the command palette: *Regex Studio: Open*, *Test Selected Text*, *Explain Selected Regex*, *Save Current Pattern*, *Open Pattern Library*.
 
 Everything runs on your device. No network, no analytics, no account. Your open file is never changed unless you tap an insert/save action yourself.
 

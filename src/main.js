@@ -9,50 +9,126 @@ const { createIntegration } = require('./acode/integration');
 const { createCore, createApp } = require('./ui/app');
 const { reportError } = require('./modules/events');
 const { parse: parseLiteral } = require('./modules/literal');
-const style = require('./ui/style.css');
+const { createLauncher } = require('./ui/launcher');
 
-const STYLE_ID = 'regex-studio-style';
-let booted = null; // {core, integration, app}
+let booted = null; // {core, integration, app, launcher}
 
-function injectStyle() {
-  if (document.getElementById(STYLE_ID)) return;
-  const el = document.createElement('style');
-  el.id = STYLE_ID;
-  el.textContent = style;
-  document.head.appendChild(el);
-}
-function removeStyle() {
-  const el = document.getElementById(STYLE_ID);
-  if (el && el.parentNode) el.parentNode.removeChild(el);
-}
+const ICON_NAME = 'regexstudio-icon';
+// Simple "regex" glyph: asterisk over an underscore. Used as a mask in the text colour on newer Acode.
+const ICON_SRC = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#f0a030" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9M7.6 5.5l8.8 4M16.4 5.5l-8.8 4"/><path d="M5 20h3M12 20h7"/></svg>');
 
 function start(acodeApi) {
   if (booted) return booted; // prevents duplicate initialisation
-  injectStyle();
   const storage = createStorage();
   const integration = createIntegration(acodeApi, plugin.id);
   const core = createCore(storage);
-  booted = { core, integration, app: null };
+  booted = { core, integration, app: null, launcher: null };
+  let sidebarContainer = null;
+  const bootedAt = Date.now();
+  let tabFailed = false; // set when Acode refuses to create the custom tab
 
+  function mountMode() {
+    if (integration.tabSupported() && !tabFailed) return 'tab';
+    if (tabFailed) return integration.inAcode ? 'page' : 'overlay';
+    if (sidebarContainer) return 'panel';
+    return integration.inAcode ? 'page' : 'overlay';
+  }
+
+  function release(app) {
+    if (booted && booted.app === app) { app.destroy(); booted.app = null; }
+    if (booted && booted.launcher) { booted.launcher.el.classList.remove('hidden'); booted.launcher.refresh(); }
+  }
+
+  /** Open the workspace (or focus the existing one). Never creates a second instance. */
   function open(opts) {
     opts = opts || {};
+    const mode = mountMode();
     if (booted.app) {
-      if (integration.isOpen()) { if (opts.view) booted.app.navigate(opts.view, opts.params); return booted.app; }
+      const alive = mode === 'tab' ? integration.hasTab() : mode === 'panel' ? !!booted.app.el.parentNode : integration.isOpen();
+      if (alive) {
+        if (opts.view) booted.app.navigate(opts.view, opts.params);
+        if (mode === 'tab') integration.focusTab();
+        booted.app.fit();
+        return booted.app;
+      }
       booted.app.destroy();
       booted.app = null;
     }
     const app = createApp(core, integration, {
+      mode,
       initialView: opts.view || 'dashboard',
       initialParams: opts.params,
-      overlayClose: () => integration.closePage(),
+      overlayClose: mode === 'overlay' ? () => integration.closePage() : null,
     });
     booted.app = app;
-    const shown = integration.showPage(app.el, 'Regex Studio', () => {
-      if (booted && booted.app === app) { app.destroy(); booted.app = null; }
-    });
-    // In a native Acode Page the page header already has a back arrow.
-    if (shown.mode === 'page') { const x = app.el.querySelector('button[aria-label="Close Regex Studio"]'); if (x) x.classList.add('hidden'); }
+    if (mode === 'tab') {
+      const res = integration.openTab({ name: 'Regex Studio', content: app.el, onClose: () => release(app) });
+      if (!res.ok) {
+        // This Acode build rejected the custom tab: remember that and use the page fallback instead.
+        reportError(new Error(res.error || 'tab failed'), 'openTab');
+        tabFailed = true;
+        booted.app = null;
+        app.destroy();
+        fallbackNotice('Editor tab unavailable (' + String(res.error || 'unknown').slice(0, 160) + '). Opened as a page instead.');
+        return open(opts);
+      }
+      // Some Acode builds create the tab but ignore custom content. Verify it really mounted.
+      setTimeout(() => {
+        if (!booted || booted.app !== app || app.el.isConnected) return;
+        integration.closeTab();
+        tabFailed = true;
+        booted.app = null;
+        app.destroy();
+        fallbackNotice('Editor tab stayed empty on this Acode version. Opened as a page instead.');
+        open(opts);
+      }, 700);
+    } else if (mode === 'panel') {
+      if (booted.launcher) booted.launcher.el.classList.add('hidden');
+      sidebarContainer.appendChild(app.el);
+    } else {
+      integration.showPage(app.el, 'Regex Studio', () => release(app));
+    }
+    app.fit();
     return app;
+  }
+
+  function fallbackNotice(msg) {
+    if (!integration.notify(msg)) { try { console.log('[Regex Studio] ' + msg); } catch (e) { /* ignore */ } }
+  }
+
+  function testSelection() {
+    const sel = integration.getSelection();
+    if (!sel) { notify('Select some text in the editor first.'); return; }
+    core.workspace.set({ text: sel });
+    core.ui.resultTab = 'matches';
+    open({ view: 'test' });
+  }
+
+  if (integration.sidebarSupported()) {
+    integration.addSidebar({
+      id: 'regex-studio', title: 'Regex Studio',
+      iconName: ICON_NAME, iconSrc: ICON_SRC, fallbackIcon: 'file file_type_default',
+      init(container) {
+        sidebarContainer = container;
+        booted.launcher = createLauncher(core, {
+          open, testSelection,
+          openRecent: (r) => { core.workspace.load(r, { library: r.kind === 'library' }); open({ view: 'test' }); },
+          hasSelection: () => !!integration.getSelection(),
+        });
+        container.appendChild(booted.launcher.el);
+      },
+      onSelected(container) {
+        if (!booted) return;
+        sidebarContainer = container;
+        if (booted.launcher) booted.launcher.refresh();
+        // Acode may re-select the last sidebar app while starting; do not pop a tab open for that.
+        if (Date.now() - bootedAt < 1500) return;
+        if (mountMode() === 'tab' || !booted.app) {
+          // Tapping the sidebar icon opens (or focuses) the tab directly, then tucks the drawer away.
+          if (open() && mountMode() === 'tab') integration.closeSidebar();
+        } else booted.app.fit();
+      },
+    });
   }
 
   function saveCurrent() {
@@ -68,17 +144,8 @@ function start(acodeApi) {
   }
 
   const commands = [
-    { name: 'regex-studio:open', description: 'Regex Studio: Open', exec: () => open() },
-    {
-      name: 'regex-studio:test-selection', description: 'Regex Studio: Test Selected Text',
-      exec: () => {
-        const sel = integration.getSelection();
-        if (!sel) { notify('Select some text in the editor first.'); return; }
-        core.workspace.set({ text: sel });
-        core.ui.resultTab = 'matches';
-        open({ view: 'test' });
-      },
-    },
+    { name: 'regex-studio:open', description: 'Regex Studio: Open', exec: () => { open(); } },
+    { name: 'regex-studio:test-selection', description: 'Regex Studio: Test Selected Text', exec: () => testSelection() },
     {
       name: 'regex-studio:explain-selection', description: 'Regex Studio: Explain Selected Regex',
       exec: () => {
@@ -103,10 +170,10 @@ function stop() {
   if (!booted) return;
   const b = booted;
   booted = null;
+  try { if (b.launcher) b.launcher.dispose(); } catch (e) { reportError(e, 'stop:launcher'); }
   try { if (b.app) b.app.destroy(); } catch (e) { reportError(e, 'stop:app'); }
   try { b.integration.dispose(); } catch (e) { reportError(e, 'stop:integration'); }
   try { b.core.dispose(); } catch (e) { reportError(e, 'stop:core'); }
-  removeStyle();
 }
 
 if (typeof window !== 'undefined' && window.acode && typeof window.acode.setPluginInit === 'function') {

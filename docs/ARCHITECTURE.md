@@ -5,7 +5,7 @@
 ```
 src/
   main.js              plugin lifecycle, commands, duplicate-init guard
-  acode/integration.js every Acode API, feature-probed (page, commands, fs, fileBrowser, editor)
+  acode/integration.js every Acode API, feature-probed (sidebarApps, newEditorFile custom tab, commands, fs, fileBrowser, editor); ui/launcher.js is the sidebar panel. Mount order: tab, sidebar panel, full-screen page
   core/                UI-free and unit-tested
     parser.js          tokenizer + recursive-descent parser for JS regex (Annex B and u/v modes)
     engine.js          flags, validation, collectMatches / replaceText (worker-safe), GetSubstitution

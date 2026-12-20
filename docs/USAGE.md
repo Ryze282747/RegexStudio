@@ -1,6 +1,6 @@
 # Usage
 
-1. Open **Regex Studio: Open** from the command palette. Use the bottom bar (or side rail on wide screens) to move around; **More** holds My patterns, Compare, Replace, Builder, History and Settings.
+1. Tap the **Regex Studio** icon in the sidebar, then **Open workspace** (or run **Regex Studio: Open** from the command palette). It opens as a tab beside your files; tapping again just focuses it. Use the bottom bar (or side rail on wide screens) to move around; **More** holds My patterns, Compare, Replace, Builder, History and Settings.
 2. **Tester**: type a pattern, toggle flags, paste text. Matches colour live; tap a match to select it. Tabs below show Matches, Explain, Tree and Debug.
 3. **Templates**: open a card for example, expected result, explanation and limitations. *Use template* opens it in the Tester. *Save a copy* adds an editable copy to My patterns.
 4. **Learn**: pick a lesson, play in *Try it*, then solve the challenge. *Check my answer* grades against hidden cases.

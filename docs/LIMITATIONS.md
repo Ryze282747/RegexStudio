@@ -8,3 +8,10 @@
 - **Templates are not validators.** The email, URL, phone and date templates check common shapes only. Each card says what it misses. Never rely on a regex alone to verify email addresses, URLs, or anything security-relevant.
 - **Debugger.** "Why didn't it match" hints are heuristics built from prefix probing. They are labelled as such and never claim certainty.
 - **Acode integration was not verified on a device.** See README → Honest status.
+
+## Acode integration
+
+- Sidebar icon, custom tab sizing, Shadow DOM rendering and sidebar `onSelected` timing were checked against Acode's documentation and a mock, not on a real device.
+- Custom tabs require `acode.newEditorFile` (documented as versionCode 958+); `minVersionCode` stays 290 and older builds use the sidebar panel.
+- Acode has no documented way to close the sidebar drawer, so it may stay open after opening the tab.
+- While the Regex Studio tab is active, the code editor is hidden; selection and insert use the last file you were editing.
